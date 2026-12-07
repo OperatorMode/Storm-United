@@ -73,6 +73,9 @@ export default async function MyLeaguesPage() {
                 </Link>
               ))}
             </div>
+            <Link href={`/account/leagues/${l.id}/cards`} className="mt-3 block text-sm font-medium underline">
+              Score cards and referees →
+            </Link>
           </section>
         ))
       )}

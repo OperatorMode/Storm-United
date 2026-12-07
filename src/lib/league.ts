@@ -4,6 +4,7 @@ import { now as clockNow } from "./clock";
 import { loadTpp } from "./sources/tpp";
 import { loadManual } from "./sources/manual";
 import { syncIfStale } from "./feeds";
+import { cardScores } from "./card-results";
 import type { SourceData } from "./sources/types";
 import { DEFAULT_TZ, formatTime } from "./time";
 import { isPoolStage } from "./events";
@@ -55,6 +56,11 @@ const loadSource = cache(async (competitionId: string): Promise<SourceData> => {
       return { teams: [], games: [], byes: [] };
   }
 });
+
+/** A competition's games straight from its source (score cards list them). */
+export async function competitionGames(competitionId: string) {
+  return (await loadSource(competitionId)).games;
+}
 
 // Every team in a competition, as named in its fixtures (for setting up teams).
 export async function competitionTeams(competitionId: string): Promise<string[]> {
@@ -108,15 +114,18 @@ export async function getLeagueData(team: {
 }): Promise<LeagueData> {
   const us = team.league_name;
   const competitionId = competitionIdFor(team);
-  const [competition, source, manual] = await Promise.all([
+  const [competition, source, manual, cards] = await Promise.all([
     getCompetition(competitionId),
     loadSource(competitionId),
     getManualScores(team.id),
+    cardScores(competitionId),
   ]);
 
   const games: Game[] = source.games
     .map((g): Game => {
       const own = manual[g.id];
+      const card = cards[g.id]; // the referee's score card
+      const official = g.score ?? card ?? null;
       return {
         id: g.id,
         round: g.round,
@@ -126,9 +135,9 @@ export async function getLeagueData(team: {
         home: g.home,
         away: g.away,
         kickoff: g.kickoff,
-        // The source's score wins; a team's manual score is only a fallback while it's missing.
-        score: g.score ?? own ?? null,
-        scoreSource: g.score ? "league" : own ? "manual" : null,
+        // The source's score wins, then the referee's card; a team's manual score is only a fallback while both are missing.
+        score: official ?? own ?? null,
+        scoreSource: official ? "league" : own ? "manual" : null,
       };
     })
     .sort((a, b) => a.kickoff.getTime() - b.kickoff.getTime());

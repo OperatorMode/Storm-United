@@ -88,6 +88,8 @@ export type LocalDb = {
   activities?: import("./activities").Activity[];
   activity_shares?: { code_hash: string; household_id: string; activity_ids: string[]; only_at?: string[] | null; expires_at: string; created_at: string }[];
   activity_links?: { household_id: string; activity_id: string; created_at: string; only_at?: string[] | null; left_at?: string[]; name?: string | null }[]; // migration 037
+  referees?: import("./score-cards").Referee[]; // migration 042
+  score_cards?: import("./score-cards").ScoreCard[];
   game_live?: { team_id: string; game_id: string; state: import("./game-live").LiveGame; updated_at: string }[]; // migration 040
   activity_hidden?: { device_id: string; activity_id: string; created_at: string }[];
   conversations?: import("./dms").Conversation[];

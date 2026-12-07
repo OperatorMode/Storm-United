@@ -87,6 +87,17 @@ const sign = (payload: string) => createHmac("sha256", sessionSecret()).update(p
 export const inviteSignature = (eventId: string, by: string) => sign(`invite:${eventId}:${by}`).slice(0, 22);
 export const inviteCookie = (eventId: string) => `su_invite_${eventId}`;
 
+// A referee's private score card link: their id and a signature, so links
+// can't be guessed and stop working when the organiser removes the referee.
+export const refereeLinkToken = (refId: string) => `${refId}.${sign(`referee:${refId}`).slice(0, 22)}`;
+export function refereeIdFromToken(token: string): string | null {
+  const [id, sig] = decodeURIComponent(token).split(".");
+  if (!id || !sig) return null;
+  const expected = Buffer.from(refereeLinkToken(id).split(".")[1]);
+  const given = Buffer.from(sig);
+  return expected.length === given.length && timingSafeEqual(expected, given) ? id : null;
+}
+
 // Cookie value for a signed-in manager: "<id>.<expiry ms>.<signature>".
 export function managerSessionValue(managerId: string): string {
   const payload = `${managerId}.${Date.now() + YEAR * 1000}`;
