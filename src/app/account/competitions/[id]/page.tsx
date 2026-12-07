@@ -64,10 +64,24 @@ export default async function CompetitionAdminPage({ params, searchParams }: Pag
 
   if (competition.league.source !== "manual") {
     return (
-      <div className="mx-auto max-w-md p-4">
+      <div className="mx-auto max-w-md space-y-4 p-4">
+        <div className="flex items-center justify-between gap-3 text-sm text-zinc-500">
+          <SidelnrLink className="text-zinc-900" />
+          <Link href="/account/leagues" className="underline">
+            My leagues
+          </Link>
+        </div>
         <p className="text-sm text-zinc-500">
           {competition.league.name} gets its fixtures and results from its own website automatically, so there’s nothing to edit here.
         </p>
+        {isAdmin && (
+          <Link
+            href={`/account/leagues/${competition.league_id}`}
+            className="block rounded-xl bg-accent px-4 py-3 text-center text-sm font-semibold text-on-accent"
+          >
+            Open the league
+          </Link>
+        )}
       </div>
     );
   }

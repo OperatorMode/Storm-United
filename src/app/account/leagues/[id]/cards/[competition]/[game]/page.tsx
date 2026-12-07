@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLeagueOrganiser } from "@/app/score-card-actions";
-import { listReferees, loadCardGame } from "@/lib/score-cards";
+import { dayOf, listReferees, loadCardGame } from "@/lib/score-cards";
 import { ScoreCardHeader } from "@/components/ScoreCardHeader";
 import { ScoreCardForm } from "@/components/ScoreCardForm";
 
@@ -17,9 +17,9 @@ export default async function OrganiserCardPage({ params }: PageProps<"/account/
   if (!data || data.competition.league_id !== id) notFound();
   const ref = (await listReferees(id)).find((r) => r.id === data.card.referee_id);
   return (
-    <div className="mx-auto max-w-md space-y-4 p-4 pb-10">
-      <Link href={`/account/leagues/${id}/cards`} className="text-sm text-zinc-500 underline">
-        ← Score cards
+    <div className="space-y-4">
+      <Link href={`/account/leagues/${id}/games?night=${dayOf(data.game.kickoff, data.tz)}`} className="text-sm text-zinc-500 underline">
+        ← Games
       </Link>
       <ScoreCardHeader data={data} />
       <p className="text-sm text-zinc-500">{ref ? `Referee: ${ref.name}.` : "No referee for this game."} You can fill in or fix the card here too.</p>

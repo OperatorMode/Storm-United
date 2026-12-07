@@ -40,7 +40,7 @@ const names = (v: unknown): string[] =>
   [...new Set((Array.isArray(v) ? v : []).map((n) => text(n, 40)).filter(Boolean))].slice(0, 40);
 
 function refresh(leagueId: string) {
-  revalidatePath(`/account/leagues/${leagueId}/cards`);
+  revalidatePath(`/account/leagues/${leagueId}`, "layout");
 }
 
 // ---------- referees ----------
