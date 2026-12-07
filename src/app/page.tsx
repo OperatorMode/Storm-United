@@ -91,6 +91,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
   const signIn = (next: string) => (emailEnabled() ? `/login?next=${encodeURIComponent(next)}` : next);
   // What a signed-in manager runs, each one tap away.
   const runs: Record<(typeof DOORS)[number]["key"], Run[]> = { teams: [], leagues: [], events: [] };
+  const cups: Run[] = []; // one-day events (tournaments) this manager runs: shown just above My League
   const managing = new Set<string>(); // team ids this manager runs
   if (manager) {
     const [mine, leagues] = await Promise.all([managedTeams(manager.id), managedLeagues(manager.id)]);
@@ -113,7 +114,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
         detail: names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2} more` : names.join(", "),
       };
       if (!l.isEvent) runs.leagues.push(run);
-      else runs.events.push(run); // an event you run shows, even while events are in testing
+      else cups.push(run); // an event you run shows, even while events are in testing
     }
   }
   const has = { teams: runs.teams.length > 0 || [...managing].some((id) => known.some((t) => t.id === id && !isEvent(t))), leagues: runs.leagues.length > 0, events: runs.events.length > 0 };
@@ -263,6 +264,30 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
               </div>
             )}
           </div>
+        )}
+
+        {/* My Event: one-day events (pools, draw, refs) you run, just above My League. */}
+        {cups.length > 0 && (
+          <section className="space-y-2">
+            <div className="flex items-baseline justify-between px-1">
+              <h2 className="text-sm font-semibold uppercase tracking-wide opacity-70">My Event</h2>
+              <Link href="/account/events/new" className="text-xs font-medium underline opacity-80">
+                + Create an event
+              </Link>
+            </div>
+            {cups.map((r) => (
+              <Link key={r.href} href={r.href} className="relative flex items-center gap-3 rounded-2xl bg-white p-3 text-zinc-950 shadow-lg">
+                <ManagerBadge label="Organiser" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate pr-20 font-semibold">{r.title}</span>
+                  <span className="block truncate text-xs text-zinc-500">{r.detail}</span>
+                </span>
+                <span className="text-zinc-400" aria-hidden>
+                  →
+                </span>
+              </Link>
+            ))}
+          </section>
         )}
 
         {DOORS.filter((d) => d.key === "leagues" && runs[d.key].length > 0).map((d) => (
