@@ -49,6 +49,40 @@ export function RefSelect({
   );
 }
 
+/**
+ * Shares a link with the phone's share sheet (WhatsApp, Messenger, Messages,
+ * email…). Where there's no share sheet (most computers), copies the message
+ * and link instead, ready to paste anywhere.
+ */
+export function ShareButton({ title, text, url, label = "Share link" }: { title: string; text: string; url: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        if (typeof navigator.share === "function") {
+          try {
+            await navigator.share({ title, text, url });
+            return;
+          } catch (e) {
+            if (e instanceof DOMException && e.name === "AbortError") return; // closed the share sheet
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(`${text}\n${url}`);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2500);
+        } catch {
+          prompt("Copy this and send it:", `${text}\n${url}`);
+        }
+      }}
+      className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-semibold text-white"
+    >
+      {copied ? "Message copied" : label}
+    </button>
+  );
+}
+
 /** Copies text (the night's results) to the clipboard. */
 export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
@@ -96,17 +130,12 @@ export function Referees({ leagueId, refs, leagueName }: { leagueId: string; ref
                   {r.phone ? ` · ${r.phone}` : ""}
                 </div>
                 <div className="flex flex-wrap gap-2 pt-0.5">
+                  <ShareButton
+                    title={`Referee: ${leagueName}`}
+                    text={`Hi ${r.name.split(" ")[0]}, here are your games to referee for ${leagueName}. Open the link to see them and fill in the score cards (no app or sign-in needed):`}
+                    url={r.link}
+                  />
                   <CopyButton text={r.link} label="Copy link" />
-                  {r.phone && (
-                    <a
-                      href={`sms:${r.phone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(
-                        `Hi ${r.name.split(" ")[0]}, your games to referee for ${leagueName} and their score cards: ${r.link}`,
-                      )}`}
-                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium"
-                    >
-                      Text link
-                    </a>
-                  )}
                   <button type="button" onClick={() => setEditing(r.id)} className="rounded-lg px-2 py-1.5 text-sm text-zinc-600 underline">
                     Change
                   </button>
@@ -144,7 +173,7 @@ function RefForm({ leagueId, existing, onDone }: { leagueId: string; existing?: 
   return (
     <div className="space-y-2 rounded-xl bg-zinc-50 p-3">
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" maxLength={60} className={field} />
-      <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile (to text them their link)" inputMode="tel" maxLength={30} className={field} />
+      <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile (optional)" inputMode="tel" maxLength={30} className={field} />
       <div className="flex gap-2 text-sm">
         {[false, true].map((p) => (
           <button

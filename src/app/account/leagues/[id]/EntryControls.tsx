@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { importEntries, removeEntry, saveEntry, setEntryStatus, setRegistration } from "@/app/entry-actions";
 import type { Entry, EntryKind } from "@/lib/entries";
 import { VOLUNTEER_ROLES } from "@/lib/entry-roles";
-import { CopyButton } from "./LeagueControls";
+import { CopyButton, ShareButton } from "./LeagueControls";
 
 type Division = { id: string; name: string };
 const field = "w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-base";
@@ -35,7 +35,8 @@ export function RegistrationPanel({ leagueId, open, note, link }: { leagueId: st
       </div>
       <div className="flex items-center gap-2 rounded-xl bg-zinc-50 px-3 py-2">
         <span className="min-w-0 flex-1 truncate text-sm text-zinc-600">{link.replace(/^https?:\/\//, "")}</span>
-        <CopyButton text={link} label="Copy link" />
+        <ShareButton title="Entries" text="Enter your team, or volunteer to help on the day:" url={link} label="Share" />
+        <CopyButton text={link} label="Copy" />
       </div>
       {editing ? (
         <div className="space-y-2">
