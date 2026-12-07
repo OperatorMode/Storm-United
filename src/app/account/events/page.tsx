@@ -14,10 +14,11 @@ export const metadata: Metadata = { title: "My events · Sidelnr", robots: { ind
 const isIsoDate = (s: string | null) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
 export default async function MyEventsPage() {
-  if (!CARNIVALS_ENABLED && !(await isSuperAdmin())) return <ComingSoonPage title="My Event" text="Carnivals and gala days with pools, finals and live results. We’re finishing it off." />;
   const manager = await currentManager();
+  const events = manager ? (await managedLeagues(manager.id)).filter((l) => l.isEvent) : [];
+  // Still in testing: open to the owner and to anyone already running an event.
+  if (!CARNIVALS_ENABLED && !events.length && !(await isSuperAdmin())) return <ComingSoonPage title="My Event" text="Carnivals and gala days with pools, finals and live results. We’re finishing it off." />;
   if (!manager) redirect("/login?next=/account/events");
-  const events = (await managedLeagues(manager.id)).filter((l) => l.isEvent);
 
   return (
     <div className="mx-auto max-w-md space-y-4 p-4 pb-10">
@@ -54,22 +55,19 @@ export default async function MyEventsPage() {
           const date = e.competitions.map((c) => c.season).find(isIsoDate);
           const tz = e.competitions[0].league.timezone || undefined;
           return (
-            <section key={e.id} className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-              <div className="flex items-baseline justify-between gap-3">
-                <div className="font-semibold">{e.name}</div>
-                {date && <div className="shrink-0 text-xs text-zinc-500">{formatIsoDate(date, tz)}</div>}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {e.competitions.map((c) => (
-                  <Link key={c.id} href={`/account/competitions/${c.id}`} className="rounded-full bg-zinc-100 px-3 py-1 text-sm">
-                    {c.name} →
-                  </Link>
-                ))}
-              </div>
-              <Link href={`/events/${e.id}`} className="mt-3 block text-sm text-zinc-500 underline">
-                Public results page ↗
-              </Link>
-            </section>
+            <Link key={e.id} href={`/account/leagues/${e.id}`} className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
+              <span className="jersey grid size-11 shrink-0 place-items-center rounded-xl text-center text-[10px] font-bold leading-tight">
+                {date ? formatIsoDate(date, tz).replace(/^\w+,?\s*/, "").split(" ").slice(0, 2).join(" ") : "TBC"}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{e.name}</span>
+                <span className="block truncate text-xs text-zinc-500">
+                  {date ? `${formatIsoDate(date, tz)} · ` : ""}
+                  {e.competitions.map((c) => c.name).join(" · ")}
+                </span>
+              </span>
+              <span className="text-zinc-400">›</span>
+            </Link>
           );
         })
       )}

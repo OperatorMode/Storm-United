@@ -68,7 +68,7 @@ export default async function LeagueGames({ params, searchParams }: PageProps<"/
                         </span>
                         <span className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-500">
                           <span className="rounded bg-zinc-100 px-1.5 py-px font-medium text-zinc-700">{shortCompetition(g.competition)}</span>
-                          {g.round !== null ? `Rd ${g.round}` : g.stage}
+                          {g.competition.kind === "tournament" && g.stage ? g.stage : g.round !== null ? `Rd ${g.round}` : g.stage}
                           <span>·</span>
                           {ref ? <span>{ref}</span> : <span className="font-medium text-amber-700">No referee</span>}
                           {c?.notes && <span title="Cards or injuries">· ⚠</span>}

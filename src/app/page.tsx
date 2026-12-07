@@ -19,7 +19,6 @@ import { managedTeams } from "@/lib/accounts";
 import { managedLeagues } from "@/lib/my-leagues";
 import { isEvent, listRsvps } from "@/lib/my-events";
 import { DEFAULT_TZ, formatDay, formatTime } from "@/lib/time";
-import { CARNIVALS_ENABLED } from "@/lib/features";
 
 // Landing page. Parents join a team; My Team, My League and My Event sign in
 // (one account covers all three). There's deliberately no public list of
@@ -114,7 +113,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
         detail: names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2} more` : names.join(", "),
       };
       if (!l.isEvent) runs.leagues.push(run);
-      else if (CARNIVALS_ENABLED) runs.events.push(run);
+      else runs.events.push(run); // an event you run shows, even while events are in testing
     }
   }
   const has = { teams: runs.teams.length > 0 || [...managing].some((id) => known.some((t) => t.id === id && !isEvent(t))), leagues: runs.leagues.length > 0, events: runs.events.length > 0 };

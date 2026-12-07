@@ -90,6 +90,7 @@ export type LocalDb = {
   activity_links?: { household_id: string; activity_id: string; created_at: string; only_at?: string[] | null; left_at?: string[]; name?: string | null }[]; // migration 037
   referees?: import("./score-cards").Referee[]; // migration 042
   score_cards?: import("./score-cards").ScoreCard[];
+  entries?: import("./entries").Entry[]; // migration 043
   game_live?: { team_id: string; game_id: string; state: import("./game-live").LiveGame; updated_at: string }[]; // migration 040
   activity_hidden?: { device_id: string; activity_id: string; created_at: string }[];
   conversations?: import("./dms").Conversation[];
@@ -131,6 +132,8 @@ export type LeagueRow = {
   created_by?: string | null;
   verified_at?: string | null; // official: may send league announcements. Migration 017.
   verified_by?: string | null; // the official email it was verified with, or "review"
+  registration_open?: boolean; // events: the public entry form takes entries. Migration 043.
+  registration_note?: string | null; // shown at the top of the entry form
 };
 
 export type FixtureRow = {
@@ -302,7 +305,7 @@ const COMPETITION_COLS =
 export async function listLeagues(): Promise<LeagueRow[]> {
   const s = db();
   if (!s) return (await readLocal()).leagues ?? [];
-  return check(await s.from("leagues").select("id, name, short_name, website, venue, source, timezone, created_by, verified_at, verified_by").order("name"));
+  return check(await s.from("leagues").select("id, name, short_name, website, venue, source, timezone, created_by, verified_at, verified_by, registration_open, registration_note").order("name"));
 }
 
 export async function listCompetitionRows(): Promise<CompetitionRow[]> {

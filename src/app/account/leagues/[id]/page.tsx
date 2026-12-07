@@ -6,6 +6,7 @@ import { listLeagues, listTeams } from "@/lib/store";
 import { formatDay } from "@/lib/time";
 import { now as clockNow } from "@/lib/clock";
 import { Progress, Stat } from "./ui";
+import { EventHome } from "./EventHome";
 
 export const metadata: Metadata = { title: "League · Sidelnr", robots: { index: false } };
 
@@ -14,6 +15,7 @@ export default async function LeagueHome({ params }: PageProps<"/account/leagues
   const { id } = await params;
   const [hub, league, teams] = await Promise.all([leagueHub(id, clockNow()), listLeagues().then((ls) => ls.find((l) => l.id === id)!), listTeams()]);
   const { games, cardOf, refs, tz, nextNight, lastNight, competitions } = hub;
+  if (competitions.length && competitions.every((c) => c.kind === "tournament")) return <EventHome id={id} hub={hub} league={league} />;
   const base = `/account/leagues/${id}`;
   const on = (night: string | null) => (night ? games.filter((g) => dayOf(g.kickoff, tz) === night) : []);
   const next = on(nextNight);
