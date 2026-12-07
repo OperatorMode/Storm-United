@@ -64,23 +64,27 @@ export default async function MyLeaguesPage() {
         </section>
       ) : (
         leagues.map((l) => (
-          <section key={l.id} className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-            <div className="font-semibold">{l.name}</div>
-            {/* A league read from its own site has nothing to edit per age group: just its score cards. */}
-            <div className={`mt-2 flex flex-wrap gap-2 ${l.competitions.every((c) => c.league.source !== "manual") ? "hidden" : ""}`}>
-              {l.competitions.map((c) => (
-                <Link key={c.id} href={`/account/competitions/${c.id}`} className="rounded-full bg-zinc-100 px-3 py-1 text-sm">
-                  {c.name} →
-                </Link>
-              ))}
-            </div>
-            <Link
-              href={`/account/leagues/${l.id}/cards`}
-              className="mt-3 block rounded-xl border border-zinc-300 px-4 py-2.5 text-center text-sm font-semibold"
-            >
-              Score cards and referees
-            </Link>
-          </section>
+          // Each league opens its workspace (games, referees, teams, results).
+          <Link
+            key={l.id}
+            href={`/account/leagues/${l.id}`}
+            className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
+          >
+            <span className="jersey grid size-11 shrink-0 place-items-center rounded-xl text-sm font-bold">
+              {l.name
+                .split(/\s+/)
+                .filter((w) => /^[A-Za-z]/.test(w))
+                .slice(0, 2)
+                .map((w) => w[0])
+                .join("")
+                .toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold">{l.name}</span>
+              <span className="block truncate text-xs text-zinc-500">{l.competitions.map((c) => c.name).join(" · ")}</span>
+            </span>
+            <span className="text-zinc-400">›</span>
+          </Link>
         ))
       )}
     </div>

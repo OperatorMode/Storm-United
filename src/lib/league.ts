@@ -185,6 +185,18 @@ export async function getLeagueData(team: {
   };
 }
 
+/** A competition's ladder from its results (league feed, referees' cards), for the league's own pages. */
+export async function competitionLadder(competitionId: string): Promise<LadderRow[]> {
+  const [competition, source, cards] = await Promise.all([getCompetition(competitionId), loadSource(competitionId), cardScores(competitionId)]);
+  const games = source.games.map((g) => ({ ...g, stage: g.stage ?? null, score: g.score ?? cards[g.id] ?? null }));
+  return buildLadder(source.teams, games.filter(isRegularSeason), {
+    win: competition?.points_win ?? 3,
+    draw: competition?.points_draw ?? 1,
+    lastRound: competition?.ladder_last_round ?? null,
+    byWins: competition?.ladder_style === "wins",
+  });
+}
+
 /** One table per pool (events), in pool order. */
 export function poolTables(
   games: Pick<Game, "stage" | "home" | "away" | "score" | "round">[],

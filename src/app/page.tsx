@@ -109,8 +109,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
     for (const l of leagues) {
       const names = l.competitions.map((c) => c.name);
       const run = {
-        // A league read from its own website (TPP) has nothing to edit: it opens its score cards.
-        href: l.competitions.every((c) => c.league.source !== "manual") ? `/account/leagues/${l.id}/cards` : `/account/competitions/${l.competitions[0].id}`,
+        href: `/account/leagues/${l.id}`, // the league workspace
         title: l.name,
         detail: names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2} more` : names.join(", "),
       };

@@ -197,3 +197,38 @@ export async function loadCardGame(competitionId: string, gameId: string) {
   ]);
   return { competition, game, tz: competitionTz(competition), homeSquad, awaySquad, card };
 }
+
+// ---------- the league workspace ----------
+
+/** Everything the league's pages share: its games, cards, referees and game nights. */
+export async function leagueHub(leagueId: string, nowDate: Date) {
+  const { games, competitions, tz } = await leagueGames(leagueId);
+  const [cards, refs] = await Promise.all([listCards(competitions.map((c) => c.id)), listReferees(leagueId)]);
+  const cardOf = new Map(cards.map((c) => [gameKey(c.competition_id, c.game_id), c]));
+  const nights = [...new Set(games.map((g) => dayOf(g.kickoff, tz)))];
+  const today = dayOf(nowDate, tz);
+  const nextNight = nights.find((d) => d >= today) ?? null;
+  const lastNight = [...nights].reverse().find((d) => d < today) ?? null;
+  return { games, competitions, tz, cards, cardOf, refs, nights, today, nextNight, lastNight };
+}
+
+/** The night to show: the one asked for, else the next game night, else the last. */
+export function pickNight(nights: string[], today: string, asked: unknown): string | null {
+  if (typeof asked === "string" && nights.includes(asked)) return asked;
+  return nights.find((d) => d >= today) ?? nights.at(-1) ?? null;
+}
+
+/** Referees down for two games that overlap (same kick-off), as game keys. */
+export function clashes(games: CardGame[], cardOf: Map<string, ScoreCard>): Set<string> {
+  const out = new Set<string>();
+  const seen = new Map<string, string>();
+  for (const g of games) {
+    const ref = cardOf.get(g.key)?.referee_id;
+    if (!ref) continue;
+    const slot = `${ref}@${g.kickoff.getTime()}`;
+    const other = seen.get(slot);
+    if (other) out.add(other).add(g.key);
+    else seen.set(slot, g.key);
+  }
+  return out;
+}

@@ -76,10 +76,10 @@ export default async function CompetitionAdminPage({ params, searchParams }: Pag
         </p>
         {isAdmin && (
           <Link
-            href={`/account/leagues/${competition.league_id}/cards`}
+            href={`/account/leagues/${competition.league_id}`}
             className="block rounded-xl bg-accent px-4 py-3 text-center text-sm font-semibold text-on-accent"
           >
-            Score cards and referees
+            Open the league
           </Link>
         )}
       </div>
