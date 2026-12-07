@@ -348,7 +348,7 @@ export default async function CompetitionAdminPage({ params, searchParams }: Pag
       <div className="flex items-center justify-between gap-3 text-sm text-zinc-500">
         <SidelnrLink className="text-zinc-900" />
         <span className="flex gap-3">
-          <Link href={event ? "/account/events" : "/account/leagues"}>← {event ? "My events" : "My leagues"}</Link>
+          <Link href={event ? `/account/leagues/${competition.league_id}` : "/account/leagues"}>← {event ? "Event" : "My leagues"}</Link>
           {event && (
             <Link href={`/events/${competition.league_id}`} className="underline">
               Public page ↗
@@ -381,10 +381,12 @@ export default async function CompetitionAdminPage({ params, searchParams }: Pag
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
           <div className="font-semibold">{competition.name} is set up</div>
           <p className="mt-1">
-            Next: type the pools below and build the draw, then add any finals. Share the public page with everyone on the
-            day; results update live. Teams on Sidelnr can pick “{competition.league.name} · {competition.name}” as their
-            competition.
+            Next: get the teams in (open the entry form, add them, or import a Google Sheet), then put them in pools below and
+            build the draw. Add the referees and give each game one. Share the public page on the day; results update live.
           </p>
+          <Link href={`/account/leagues/${competition.league_id}`} className="mt-3 block rounded-xl bg-emerald-700 px-4 py-2.5 text-center font-semibold text-white">
+            Open the event
+          </Link>
         </div>
       )}
 
@@ -489,9 +491,11 @@ export default async function CompetitionAdminPage({ params, searchParams }: Pag
         <LeagueTimezoneForm competitionId={id} initial={tz} />
       </Card>
 
-      <Card title={`Add a ${event ? "division" : "competition"} to ${competition.league.short_name ?? competition.league.name}`}>
-        <AddCompetitionForm leagueId={competition.league_id} event={event} />
-      </Card>
+      <div id="add-division" className="scroll-mt-4">
+        <Card title={`Add ${event ? "an age group" : "a competition"} to ${competition.league.short_name ?? competition.league.name}`}>
+          <AddCompetitionForm leagueId={competition.league_id} event={event} />
+        </Card>
+      </div>
 
       <Card title="Danger zone">
         <DangerZone

@@ -1,3 +1,4 @@
+import { entryPlayers } from "./entries";
 import { check, db, getPlayers, listTeams, readLocal, writeLocal } from "./store";
 import { competitionGames, competitionTz, listCompetitions, type Competition } from "./league";
 import { listFixtures, saveFixtures } from "./fixtures";
@@ -177,8 +178,10 @@ export function shortCompetition(c: Competition): string {
 /** The team's players as Sidelnr has them (first name + initial), if the team is on Sidelnr. */
 export async function squadOf(competitionId: string, teamName: string): Promise<string[]> {
   const team = (await listTeams()).find((t) => t.competition_id === competitionId && t.league_name === teamName && t.kind !== "event");
-  if (!team) return [];
-  return (await getPlayers(team.id)).filter((p) => p.active && !p.pending).map((p) => p.name);
+  if (team) return (await getPlayers(team.id)).filter((p) => p.active && !p.pending).map((p) => p.name);
+  // Not on Sidelnr: the players its entry named (events).
+  const competition = (await listCompetitions()).find((c) => c.id === competitionId);
+  return competition ? entryPlayers(competition, teamName) : [];
 }
 
 /** The date of a game in the league's timezone, "2026-11-30". */

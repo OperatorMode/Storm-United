@@ -4,14 +4,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 // The league workspace's bottom menu: Home · Games · Refs · Teams · Results.
-export function LeagueTabBar({ leagueId, badges }: { leagueId: string; badges: { refs: number; results: number } }) {
+// An event's menu: Home · Draw · Refs · Entries · Results.
+export function LeagueTabBar({
+  leagueId,
+  event = false,
+  badges,
+}: {
+  leagueId: string;
+  event?: boolean;
+  badges: { refs: number; results: number; entries?: number };
+}) {
   const path = usePathname();
   const base = `/account/leagues/${leagueId}`;
   const tabs = [
     { href: base, label: "Home", icon: HomeIcon, badge: 0, on: path === base },
-    { href: `${base}/games`, label: "Games", icon: CalendarIcon, badge: 0, on: path.startsWith(`${base}/games`) || path.startsWith(`${base}/cards`) },
+    { href: `${base}/games`, label: event ? "Draw" : "Games", icon: CalendarIcon, badge: 0, on: path.startsWith(`${base}/games`) || path.startsWith(`${base}/cards`) },
     { href: `${base}/refs`, label: "Refs", icon: WhistleIcon, badge: badges.refs, on: path.startsWith(`${base}/refs`) },
-    { href: `${base}/teams`, label: "Teams", icon: TeamIcon, badge: 0, on: path.startsWith(`${base}/teams`) },
+    event
+      ? { href: `${base}/entries`, label: "Entries", icon: TeamIcon, badge: badges.entries ?? 0, on: path.startsWith(`${base}/entries`) }
+      : { href: `${base}/teams`, label: "Teams", icon: TeamIcon, badge: 0, on: path.startsWith(`${base}/teams`) },
     { href: `${base}/results`, label: "Results", icon: TrophyIcon, badge: badges.results, on: path.startsWith(`${base}/results`) },
   ];
   return (
