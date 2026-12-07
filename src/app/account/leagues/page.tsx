@@ -66,15 +66,19 @@ export default async function MyLeaguesPage() {
         leagues.map((l) => (
           <section key={l.id} className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
             <div className="font-semibold">{l.name}</div>
-            <div className="mt-2 flex flex-wrap gap-2">
+            {/* A league read from its own site has nothing to edit per age group: just its score cards. */}
+            <div className={`mt-2 flex flex-wrap gap-2 ${l.competitions.every((c) => c.league.source !== "manual") ? "hidden" : ""}`}>
               {l.competitions.map((c) => (
                 <Link key={c.id} href={`/account/competitions/${c.id}`} className="rounded-full bg-zinc-100 px-3 py-1 text-sm">
                   {c.name} →
                 </Link>
               ))}
             </div>
-            <Link href={`/account/leagues/${l.id}/cards`} className="mt-3 block text-sm font-medium underline">
-              Score cards and referees →
+            <Link
+              href={`/account/leagues/${l.id}/cards`}
+              className="mt-3 block rounded-xl border border-zinc-300 px-4 py-2.5 text-center text-sm font-semibold"
+            >
+              Score cards and referees
             </Link>
           </section>
         ))
