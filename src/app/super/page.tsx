@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Card } from "@/components/Card";
 import { SuperLogin } from "./SuperLogin";
 import { Housekeeping } from "./Housekeeping";
@@ -286,6 +287,9 @@ export default async function SuperPage({ searchParams }: PageProps<"/super">) {
                   />
                 )}
               </div>
+              <Link href={`/account/leagues/${l.id}/cards`} className="block text-xs underline">
+                Score cards and referees →
+              </Link>
               {competitions.some((c) => c.league_id === l.id && c.feed_url) && (
                 <LeagueLinks
                   competitions={competitions
